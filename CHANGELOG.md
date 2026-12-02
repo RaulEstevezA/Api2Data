@@ -12,6 +12,7 @@ Notable changes to Api2Data, the web and the desktop version together. The forma
 - Web: responses with status, time, size and type; the body formatted and highlighted (JSON, XML), headers and raw text; search, copy and download.
 - Web: when the server does not say the charset, the one the content declares is used (XML prolog, HTML `<meta charset>`, byte order mark), so accents in Latin-1 responses such as AEMET's are read correctly.
 - Web: clear explanations when there is no response, including CORS, no connection and http addresses from an https page.
+- Web: "Open Api2Class" asks before leaving the page while the response has not been downloaded, in a dialog with Wait and Continue.
 - Web: when the browser blocks a request, copy it as a cURL command and paste curl's output to see the response; or download the desktop version, offered for the visitor's system, which has no CORS.
 - Web: download of the desktop version under the workspace, for the visitor's system and processor.
 - Web: local history of sent requests, without credentials unless chosen explicitly.
