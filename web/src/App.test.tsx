@@ -71,6 +71,37 @@ describe('App', () => {
     expect(document.querySelector('.cm-search')).not.toBeNull()
   })
 
+  it('asks before leaving for Api2Class while the response has not been downloaded', async () => {
+    // jsdom has no modal dialogs
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+      this.open = true
+    }
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+      this.open = false
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{"id":1}', { status: 200, headers: { 'Content-Type': 'application/json' } })),
+    )
+    renderApp()
+    fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), { target: { value: 'https://api.example.com/items' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    const open = await screen.findByRole('button', { name: 'Open Api2Class' })
+    const dialog = document.querySelector('dialog') as HTMLDialogElement
+
+    fireEvent.click(open)
+    expect(dialog.open).toBe(true)
+    expect(dialog.textContent).toContain('If you have not downloaded the response, it will be lost.')
+    fireEvent.click(screen.getByRole('button', { name: 'Wait' }))
+    expect(dialog.open).toBe(false)
+    expect(sessionStorage.getItem('api2class.incoming')).toBeNull()
+
+    fireEvent.click(open)
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(dialog.open).toBe(false)
+    expect(JSON.parse(sessionStorage.getItem('api2class.incoming') ?? '{}')).toMatchObject({ format: 'json-handoff' })
+  })
+
   it('keeps the URL and the Params table in sync', () => {
     renderApp()
     fireEvent.change(screen.getByRole('textbox', { name: 'URL' }), { target: { value: 'https://api.example.com/items?page=2' } })

@@ -61,6 +61,11 @@ const en = {
   api2classNote: 'Got a JSON response? Turn it into typed models with Api2Class.',
   api2classLink: 'Open Api2Class',
   api2classHandoffError: 'The response could not be passed to Api2Class because browser storage is unavailable.',
+  leaveTitle: 'Leave Api2Data?',
+  leaveText: 'You are about to leave this page. If you have not downloaded the response, it will be lost.',
+  leaveStay: 'Wait',
+  leaveGo: 'Continue',
+  leaveClose: 'Close',
   workspaceTabs: 'Workspace',
 
   // Request bar
@@ -362,6 +367,11 @@ const es: Messages = {
   api2classNote: '¿Tienes una respuesta JSON? Conviértela en modelos tipados con Api2Class.',
   api2classLink: 'Abrir Api2Class',
   api2classHandoffError: 'No se ha podido pasar la respuesta a Api2Class porque el almacenamiento del navegador no está disponible.',
+  leaveTitle: '¿Salir de Api2Data?',
+  leaveText: 'Vas a salir de esta página. Si no has descargado la respuesta, se perderá.',
+  leaveStay: 'Esperar',
+  leaveGo: 'Continuar',
+  leaveClose: 'Cerrar',
   workspaceTabs: 'Área de trabajo',
 
   requestBarLabel: 'Petición',

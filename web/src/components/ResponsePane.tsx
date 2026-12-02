@@ -9,6 +9,7 @@ import { useCopyFeedback } from '../hooks/useCopyFeedback.ts'
 import { useI18n } from '../i18n/useI18n.ts'
 import { downloadFile } from '../utils/download.ts'
 import { CodeEditor } from './CodeEditor.tsx'
+import { LeaveDialog } from './LeaveDialog.tsx'
 import { Pane } from './Pane.tsx'
 import { RequestFailure } from './RequestFailure.tsx'
 import { ResponseHeaders } from './ResponseHeaders.tsx'
@@ -67,13 +68,24 @@ export function ResponsePane({ state, onPaste }: { state: SendState; onPaste: (r
   // The editor shown (body or raw), to open its search panel
   const [editor, setEditor] = useState<EditorView | null>(null)
   const [handoffError, setHandoffError] = useState(false)
+  // The response downloaded last, and whether the page is asking before it goes to Api2Class
+  const [downloaded, setDownloaded] = useState<ProcessedResponse | null>(null)
+  const [asking, setAsking] = useState(false)
 
   const jsonHandoff =
     state.status === 'done' && response?.body.kind === 'text' && response.body.view.kind === 'json' && !response.body.view.invalidJson
       ? createJsonHandoff(response.body.view.raw, state.request.method, state.request.url)
       : null
 
+  /** Leaving the page loses the response: it asks first, unless this response was downloaded. */
+  function continueInApi2Class() {
+    if (!jsonHandoff) return
+    if (response !== downloaded) setAsking(true)
+    else sendToApi2Class()
+  }
+
   function sendToApi2Class() {
+    setAsking(false)
     if (!jsonHandoff) return
     setHandoffError(false)
     const opened = openInApi2Class(jsonHandoff, window.sessionStorage, (url) => window.location.assign(url))
@@ -103,7 +115,7 @@ export function ResponsePane({ state, onPaste }: { state: SendState; onPaste: (r
             <span className="mono response-pane__file">{fileName(response)}</span>
             <div className="actions">
               {jsonHandoff && (
-                <button type="button" className="button" onClick={sendToApi2Class}>
+                <button type="button" className="button" onClick={continueInApi2Class}>
                   {t.api2classLink}
                 </button>
               )}
@@ -128,9 +140,10 @@ export function ResponsePane({ state, onPaste }: { state: SendState; onPaste: (r
                 type="button"
                 className="button button--primary"
                 disabled={response.size === 0}
-                onClick={() =>
+                onClick={() => {
                   downloadFile(fileName(response), response.bytes, response.contentType?.mediaType ?? 'application/octet-stream')
-                }
+                  setDownloaded(response)
+                }}
               >
                 {t.download}
               </button>
@@ -158,6 +171,7 @@ export function ResponsePane({ state, onPaste }: { state: SendState; onPaste: (r
           </div>
         )}
       </div>
+      <LeaveDialog open={asking} onStay={() => setAsking(false)} onLeave={sendToApi2Class} />
     </Pane>
   )
 }
