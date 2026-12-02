@@ -92,6 +92,7 @@ describe('App', () => {
     fireEvent.click(open)
     expect(dialog.open).toBe(true)
     expect(dialog.textContent).toContain('If you have not downloaded the response, it will be lost.')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Wait' }))
     fireEvent.click(screen.getByRole('button', { name: 'Wait' }))
     expect(dialog.open).toBe(false)
     expect(sessionStorage.getItem('api2class.incoming')).toBeNull()
